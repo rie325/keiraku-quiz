@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>経絡経穴 概論クイズ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+
+  :root {
+    --ink: #1a1208;
+    --paper: #faf6ee;
+    --paper2: #f3ece0;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --moss: #4a5e3a;
+    --faded: #8b7355;
+    --correct: #2d6a2d;
+    --wrong: #8b1a1a;
+    --border: #c8b89a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ヘッダー */
+  .header {
+    text-align: center;
+    padding: 24px 0 20px;
+    border-bottom: 3px double var(--border);
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .header::before {
+    content: '◆ 鍼灸国家試験対策 ◆';
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--faded);
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.1em;
+  }
+  .header h1 span {
+    font-size: 14px;
+    color: var(--faded);
+    font-weight: 300;
+    display: block;
+    margin-top: 4px;
+    letter-spacing: 0.15em;
+  }
+
+  /* カテゴリ選択 */
+  .category-screen {
+    animation: fadeIn 0.4s ease;
+  }
+  .category-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    color: var(--faded);
+    text-align: center;
+    margin-bottom: 16px;
+    letter-spacing: 0.1em;
+  }
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .category-btn {
+    background: var(--paper2);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .category-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--red);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+  .category-btn:hover::before { transform: scaleY(1); }
+  .category-btn:hover {
+    background: #efe8d8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .category-btn .icon { font-size: 22px; margin-bottom: 6px; }
+  .category-btn .name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .category-btn .count {
+    font-size: 11px;
+    color: var(--faded);
+    margin-top: 4px;
+  }
+  .all-btn {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #3d2b1f 0%, #5c3d2a 100%);
+    border-color: #3d2b1f;
+    color: white;
+  }
+  .all-btn .name { color: white; font-size: 15px; }
+  .all-btn .count { color: #c8b89a; }
+  .all-btn:hover { background: linear-gradient(135deg, #2d1f12 0%, #4a2e1f 100%); }
+  .all-btn::before { background: var(--gold); }
+
+  /* クイズ画面 */
+  .quiz-screen { animation: fadeIn 0.4s ease; }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--faded);
+    margin-bottom: 20px;
+  }
+  .score-badge {
+    background: var(--paper2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: var(--moss);
+    font-weight: 500;
+  }
+
+  .question-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .question-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 6px 6px 0 0;
+  }
+  .question-category {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .question-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .blank {
+    display: inline-block;
+    min-width: 60px;
+    border-bottom: 2px solid var(--red);
+    color: var(--red);
+    font-weight: 700;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  /* 選択肢 */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .choice-btn {
+    background: var(--paper2);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 10px;
+    cursor: pointer;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: var(--ink);
+    text-align: center;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: #e8dfc8;
+    transform: translateY(-1px);
+  }
+  .choice-btn.correct {
+    background: #e8f5e8 !important;
+    border-color: var(--correct) !important;
+    color: var(--correct) !important;
+    font-weight: 700;
+  }
+  .choice-btn.wrong {
+    background: #fde8e8 !important;
+    border-color: var(--wrong) !important;
+    color: var(--wrong) !important;
+  }
+  .choice-btn:disabled { cursor: default; transform: none; }
+
+  /* フィードバック */
+  .feedback {
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 14px;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb {
+    background: #e8f5e8;
+    border-left: 4px solid var(--correct);
+    color: #1a4a1a;
+  }
+  .feedback.wrong-fb {
+    background: #fde8e8;
+    border-left: 4px solid var(--wrong);
+    color: #4a1a1a;
+  }
+  .feedback strong { font-weight: 700; display: block; margin-bottom: 4px; }
+
+  .next-btn {
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 4px;
+    padding: 14px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    display: none;
+  }
+  .next-btn.show { display: block; animation: fadeIn 0.3s ease; }
+  .next-btn:hover { background: #3d2b1f; transform: translateY(-1px); }
+
+  /* 結果画面 */
+  .result-screen {
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+    padding: 20px 0;
+  }
+  .result-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--red);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    background: white;
+    box-shadow: 0 4px 20px rgba(192,57,43,0.15);
+  }
+  .result-score {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+  .result-total {
+    font-size: 12px;
+    color: var(--faded);
+    margin-top: 4px;
+  }
+  .result-msg {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .result-sub {
+    font-size: 13px;
+    color: var(--faded);
+    margin-bottom: 28px;
+  }
+  .result-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .result-btns button {
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .btn-retry {
+    background: var(--red);
+    color: white;
+    border: none;
+  }
+  .btn-retry:hover { background: #a93226; transform: translateY(-1px); }
+  .btn-home {
+    background: var(--paper2);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+  }
+  .btn-home:hover { background: #e8dfc8; transform: translateY(-1px); }
+
+  /* 暗記カードモード */
+  .flashcard-container {
+    perspective: 1000px;
+    margin-bottom: 20px;
+  }
+  .flashcard {
+    width: 100%;
+    min-height: 180px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    min-height: 180px;
+    backface-visibility: hidden;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .card-front {
+    background: white;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  }
+  .card-front::after {
+    content: 'タップして答えを見る';
+    position: absolute;
+    bottom: 12px;
+    font-size: 10px;
+    color: var(--faded);
+    letter-spacing: 0.1em;
+  }
+  .card-back {
+    background: #3d2b1f;
+    color: var(--paper);
+    border: 1.5px solid #3d2b1f;
+    transform: rotateY(180deg);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  }
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .card-question {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .card-answer {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .card-answer-sub {
+    font-size: 12px;
+    color: #c8b89a;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .card-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .card-nav button {
+    background: var(--paper2);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 20px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+  .card-nav button:hover { background: #e8dfc8; }
+  .card-counter {
+    font-size: 12px;
+    color: var(--faded);
+  }
+
+  /* モード選択 */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--paper2);
+    border-radius: 6px;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+    border: none;
+    background: transparent;
+    color: var(--faded);
+    letter-spacing: 0.05em;
+  }
+  .mode-tab.active {
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    font-weight: 500;
+  }
+
+  /* チャートサマリー */
+  .summary-card {
+    background: var(--paper2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .summary-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--faded);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row span:last-child {
+    font-weight: 700;
+    color: var(--red);
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>経絡経穴 概論<span>Meridian & Acupoint Fundamentals</span></h1>
+  </div>
+
+  <!-- カテゴリ選択画面 -->
+  <div id="categoryScreen" class="category-screen">
+    <p class="category-title">— カテゴリを選択してください —</p>
+    <div class="mode-tabs" style="margin-bottom:16px">
+      <button class="mode-tab active" onclick="setMode('quiz')">📝 クイズ</button>
+      <button class="mode-tab" onclick="setMode('flash')">🃏 暗記カード</button>
+    </div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quizScreen" class="quiz-screen" style="display:none">
+    <div style="text-align:right;margin-bottom:8px">
+      <button onclick="backToCategory()" style="background:none;border:none;color:var(--faded);font-size:12px;cursor:pointer;letter-spacing:0.05em;font-family:'Noto Sans JP',sans-serif;">← カテゴリへ戻る</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text">
+      <span id="progressText">問題 1 / 10</span>
+      <span class="score-badge" id="scoreBadge">正解: 0</span>
+    </div>
+    <div class="question-card">
+      <div class="question-category" id="questionCategory"></div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+
+  <!-- 暗記カード画面 -->
+  <div id="flashScreen" style="display:none">
+    <div class="card-nav">
+      <button onclick="prevCard()">← 前へ</button>
+      <span class="card-counter" id="cardCounter">1 / 1</span>
+      <button onclick="nextCard()">次へ →</button>
+    </div>
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-front">
+          <div class="card-label">Question</div>
+          <div class="card-question" id="cardQuestion"></div>
+        </div>
+        <div class="card-back">
+          <div class="card-label" style="color:#c8b89a">Answer</div>
+          <div class="card-answer" id="cardAnswer"></div>
+          <div class="card-answer-sub" id="cardAnswerSub"></div>
+        </div>
+      </div>
+    </div>
+    <button class="next-btn show" onclick="backToCategory()" style="background:var(--paper2);color:var(--ink);border:1.5px solid var(--border);">← カテゴリ選択に戻る</button>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="resultScreen" class="result-screen" style="display:none">
+    <div class="result-circle">
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-total" id="resultTotal"></div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="summary-card" id="summaryCard"></div>
+    <div class="result-btns">
+      <button class="btn-retry" onclick="retryQuiz()">もう一度</button>
+      <button class="btn-home" onclick="backToCategory()">カテゴリへ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 問題データ（ノート7枚分）
+// ============================================================
+const CATEGORIES = [
+  {
+    id: 'keiraku_kiso',
+    name: '経絡・経穴の基礎',
+    icon: '🌿',
+    quizzes: [
+      {
+        q: '人間の体の内外を分けているものは何か？',
+        a: '皮膚',
+        choices: ['皮膚', '筋肉', '骨格', '経絡'],
+        explanation: '皮膚は外部環境から内部環境を守る衣の役割をはたしている。'
+      },
+      {
+        q: '【経絡】の意味として正しいものはどれか？',
+        a: '身体の内（五臓六腑）と外（外部環境）を結ぶルート',
+        choices: [
+          '身体の内（五臓六腑）と外（外部環境）を結ぶルート',
+          '皮膚と筋肉をつなぐ繊維',
+          '気血が生成される場所',
+          '臓腑の機能を調節する神経'
+        ],
+        explanation: '経絡は身体を維持する気血や病の原因である邪気が移動する【通路】と考えられた。'
+      },
+      {
+        q: '経穴の誕生について：灸を受けた人が感じた縦方向の感覚によって何が認識されたか？',
+        a: '経脈',
+        choices: ['経脈', '絡脈', '孫脈', '奇経'],
+        explanation: '灸を受けた人が身体の縦方向に感じる感覚により経脈が認識され、その後鍼治療が行われるようになった。'
+      },
+      {
+        q: '経穴とはどのような部位か？',
+        a: '体内の様々な問題が表出する、反応が出やすく治療効果が上がりやすい部位',
+        choices: [
+          '体内の様々な問題が表出する、反応が出やすく治療効果が上がりやすい部位',
+          '骨と骨の間にある関節部位',
+          '皮膚が特に薄い部位',
+          '筋肉が集中している部位'
+        ],
+        explanation: '体内の様々な問題が表出する部位、すなわち反応の出やすい部位であり、治療効果が上がりやすい部位である。'
+      },
+      {
+        q: '東洋医学で鍼灸を含む体系が生まれた国と時期として正しいのはどれか？',
+        a: '中国・2000年前',
+        choices: ['中国・2000年前', '日本・1000年前', 'インド・3000年前', '朝鮮・1500年前'],
+        explanation: '経絡・経穴は鍼灸の重要な柱の1つで、東洋医学は中国で生まれ、2000年前には体系づけられた。'
+      }
+    ],
+    flashcards: [
+      { q: '経絡とは？', a: '経脈と絡脈の総称', sub: '身体の内外をつなぐネットワーク' },
+      { q: '経穴が誕生したきっかけは？', a: '灸を受けた人が縦方向に感じる感覚', sub: '→経脈の認識→経穴の発見' },
+      { q: '経絡の役割は？', a: '気血・邪気が移動する通路（通路）', sub: '身体の内（五臓六腑）と外（外部環境）を結ぶ' }
+    ]
+  },
+  {
+    id: 'zofu',
+    name: '臓腑について',
+    icon: '🫀',
+    quizzes: [
+      {
+        q: '【臓腑】とは何のことか？',
+        a: '五臓六腑のこと',
+        choices: ['五臓六腑のこと', '十二経脈のこと', '奇経八脈のこと', '十五絡脈のこと'],
+        explanation: '臓腑は人体の生理作用の源、精神活動の中心であり、五臓六腑のこと。気血とは栄養の事。'
+      },
+      {
+        q: '臓腑には五臓・六腑のほか、もう1つは何か？',
+        a: '奇恒の腑',
+        choices: ['奇恒の腑', '十二経筋', '十五絡脈', '奇経八脈'],
+        explanation: '臓腑には【五臓】・【六腑】・【奇恒の腑】の3つがある。'
+      },
+      {
+        q: '五臓に含まれないのはどれか？',
+        a: '胆',
+        choices: ['胆', '肝', '心', '腎'],
+        explanation: '五臓は【肝・心・脾・肺・腎】。胆は六腑に属する。'
+      },
+      {
+        q: '六腑に含まれないのはどれか？',
+        a: '脾',
+        choices: ['脾', '胆', '小腸', '三焦'],
+        explanation: '六腑は【胆・小腸・胃・大腸・膀胱・三焦】。脾は五臓に属する。'
+      },
+      {
+        q: '奇恒の腑に含まれないのはどれか？',
+        a: '胃',
+        choices: ['胃', '骨', '脳', '脈'],
+        explanation: '奇恒の腑は【骨・骨髄・脳・脈・胆・女子胞（好胞）】。胃は六腑に属する。'
+      },
+      {
+        q: '臓（五臓）の陰陽と特徴として正しいのはどれか？',
+        a: '陰に属し、精気を貯蔵する（常に満たされている）',
+        choices: [
+          '陰に属し、精気を貯蔵する（常に満たされている）',
+          '陽に属し、飲食物を消化・吸収・排泄する',
+          '陰に属し、飲食物を消化・吸収する',
+          '陽に属し、精気を貯蔵する'
+        ],
+        explanation: '臓は陰の陰に属し、精気を貯蔵する。腑は陽に属し、飲食物を消化・吸収・排泄する。臓=満→空になる腑と対比。'
+      },
+      {
+        q: '気血の通路はどこか？',
+        a: '経絡',
+        choices: ['経絡', '臓腑', '皮膚', '骨髄'],
+        explanation: '気血の通路は経絡！（テキストでピンクマーカー）'
+      },
+      {
+        q: '臓腑の状態の良・不良はどこに現れるか？',
+        a: '経絡',
+        choices: ['経絡', '皮膚', '顔色', '舌'],
+        explanation: '藏腑の気も各臓腑の活動を支えると同時に経絡によって全身を循環するので臓腑の状態の良・不良は【経絡】に現れる。'
+      }
+    ],
+    flashcards: [
+      { q: '五臓は？', a: '肝・心・脾・肺・腎', sub: '陰に属し精気を貯蔵（常に満）' },
+      { q: '六腑は？', a: '胆・小腸・胃・大腸・膀胱・三焦', sub: '陽に属し消化・吸収・排泄（満ちれば空になる）' },
+      { q: '奇恒の腑は？', a: '骨・骨髄・脳・脈・胆・女子胞', sub: '形は腑に似ていて機能は臓に似ている' },
+      { q: '気血とは？', a: '栄養の事。臓腑の生理活動を支えるもの', sub: '通路は経絡' }
+    ]
+  },
+  {
+    id: 'keiraku_gaiyou',
+    name: '経絡の概要',
+    icon: '〰️',
+    quizzes: [
+      {
+        q: '「経」の意味として正しいのはどれか？',
+        a: '「縦糸」を意味し、人体を縦の方向に走行するもの',
+        choices: [
+          '「縦糸」を意味し、人体を縦の方向に走行するもの',
+          '「横糸」を意味し、人体を横断するもの',
+          '「つながる」を意味し、細い分枝',
+          '「道筋」を意味し、臓腑をつなぐもの'
+        ],
+        explanation: '経：【経脈】のこと。「縦糸」を意味する。⇒人体を【縦逆（縦）】の方向に走行するものを指す。'
+      },
+      {
+        q: '「絡」の意味として正しいのはどれか？',
+        a: 'つながる・からまる・まとうを意味し、経脈から分かれ出る細い脈',
+        choices: [
+          'つながる・からまる・まとうを意味し、経脈から分かれ出る細い脈',
+          '縦糸を意味し、体を縦走するもの',
+          '精気を貯蔵する場所',
+          '五臓六腑をつなぐ主要路'
+        ],
+        explanation: '絡：【絡脈】のこと。「つながる」「からまる」「まとう」を意味する。経脈と経脈を連絡したり、経脈から分かれ出る細い脈を指す。'
+      },
+      {
+        q: '気血が経絡中で停滞や過不足などの異常な状態になると何が起こるか？',
+        a: '身体に変調が起こり、その反応が経絡に現れる',
+        choices: [
+          '身体に変調が起こり、その反応が経絡に現れる',
+          '臓腑が肥大化する',
+          '皮膚が変色する',
+          '骨密度が低下する'
+        ],
+        explanation: '気血が経絡中で停滞や過不足などの異常な状態になると身体に変調が起こり、その反応は経絡に現れる。→経絡に現れた反応により、病態を予測・把握し経絡を通じて治療を施すことができる。'
+      },
+      {
+        q: '経絡の働きとして正しいのはどれか？',
+        a: '人体の内外を網のように連絡し、全身に気血を巡らせ身体を養い正常な生理活動を維持する',
+        choices: [
+          '人体の内外を網のように連絡し、全身に気血を巡らせ身体を養い正常な生理活動を維持する',
+          '骨と筋肉を固定し姿勢を維持する',
+          '外部の細菌から体を守る免疫作用',
+          '飲食物を消化・吸収する'
+        ],
+        explanation: '経絡が人体の内外を網のように連絡することで、全身に気血を巡らせ、身体を養い、規則正しい生理活動を維持することができる。'
+      }
+    ],
+    flashcards: [
+      { q: '経（けい）とは？', a: '経脈のこと。縦糸を意味する', sub: '⇒人体を縦の方向に走行' },
+      { q: '絡（らく）とは？', a: '絡脈のこと。つながる・からまる・まとうを意味する', sub: '⇒経脈と経脈を連絡したり、経脈から分かれ出る細い脈' },
+      { q: 'つぼが反応する時は？', a: '固いとかゆるいとかで反応が出る', sub: 'ノートの手書きメモより' }
+    ]
+  },
+  {
+    id: 'seikei12',
+    name: '正経十二経脈',
+    icon: '⚡',
+    quizzes: [
+      {
+        q: '経脈には【正経十二経脈】と何があるか？',
+        a: '奇経八脈',
+        choices: ['奇経八脈', '十五絡脈', '十二経別', '十二経筋'],
+        explanation: '経脈には【正経十二経脈】と【奇経八脈】がある。'
+      },
+      {
+        q: '【陰】経は何に属して何に絡しているか？',
+        a: '臓に属して腑に絡している',
+        choices: [
+          '臓に属して腑に絡している',
+          '腑に属して臓に絡している',
+          '脳に属して骨に絡している',
+          '心包に属して三焦に絡している'
+        ],
+        explanation: '【陰】経は、臓に属して腑に絡し、【陽】経は、腑に属して臓に絡している。陰=五臓、陽=六腑。'
+      },
+      {
+        q: '手の太陰経の属（ぞく）はどれか？',
+        a: '肺',
+        choices: ['肺', '心', '脾', '腎'],
+        explanation: '表１−１より：手の太陰→属＝肺、絡＝大腸'
+      },
+      {
+        q: '手の少陰経の絡（らく）はどれか？',
+        a: '小腸',
+        choices: ['小腸', '大腸', '三焦', '膀胱'],
+        explanation: '表１−１より：手の少陰→属＝心、絡＝小腸'
+      },
+      {
+        q: '陰気が最も盛んな順序として正しいのはどれか？',
+        a: '太陰 ＞ 少陰 ＞ 厥陰',
+        choices: [
+          '太陰 ＞ 少陰 ＞ 厥陰',
+          '少陰 ＞ 太陰 ＞ 厥陰',
+          '厥陰 ＞ 太陰 ＞ 少陰',
+          '太陰 ＞ 厥陰 ＞ 少陰'
+        ],
+        explanation: '三陰と三陽は気の盛衰によって分けられている！陰気が最も盛んなもの⇒太陰＞少陰＞厥陰'
+      },
+      {
+        q: '陽気が最も盛んな順序として正しいのはどれか？',
+        a: '陽明 ＞ 太陽 ＞ 少陽',
+        choices: [
+          '陽明 ＞ 太陽 ＞ 少陽',
+          '太陽 ＞ 陽明 ＞ 少陽',
+          '少陽 ＞ 陽明 ＞ 太陽',
+          '太陽 ＞ 少陽 ＞ 陽明'
+        ],
+        explanation: '陽気が最も盛んなもの⇒陽明＞太陽＞少陽'
+      },
+      {
+        q: '【十四経脈】とは何か？',
+        a: '正経十二経脈に督脈と任脈を加えたもの',
+        choices: [
+          '正経十二経脈に督脈と任脈を加えたもの',
+          '正経十二経脈に衝脈と帯脈を加えたもの',
+          '奇経八脈から陽蹻脈と陰蹻脈を除いたもの',
+          '十二経別のこと'
+        ],
+        explanation: '【十四経脈】：正経十二経脈に督脈と任脈を加えたもの。'
+      },
+      {
+        q: '正経十二経脈の特徴として正しいのはどれか？',
+        a: '固有の【経穴】をもつ',
+        choices: [
+          '固有の【経穴】をもつ',
+          '臓腑を絡することはない',
+          '奇経同士が表裏関係になる',
+          '共通する規則性がない'
+        ],
+        explanation: '正経十二経脈は固有の【経穴】をもつ！奇経八脈のうち督脈と任脈を除く6つの奇経は固有の【経穴】を持たない！'
+      }
+    ],
+    flashcards: [
+      { q: '手の三陰経の流注方向は？', a: '胸から手へ', sub: '手の太陰肺経・手の少陰心経・手の厥陰心包経' },
+      { q: '手の三陽経の流注方向は？', a: '手から頭へ', sub: '手の陽明大腸経・手の太陽小腸経・手の少陽三焦経' },
+      { q: '足の三陽経の流注方向は？', a: '頭から足へ', sub: '足の陽明胃経・足の太陽膀胱経・足の少陽胆経' },
+      { q: '足の三陰経の流注方向は？', a: '足から胸へ', sub: '足の太陰脾経・足の少陰腎経・足の厥陰肝経' },
+      { q: '足の太陽の属と絡は？', a: '属＝膀胱、絡＝腎', sub: '表１−１より' },
+      { q: '足の少陽の属と絡は？', a: '属＝胆、絡＝肝', sub: '表１−１より' }
+    ]
+  },
+  {
+    id: 'kikeihappyaku',
+    name: '奇経八脈・経別・絡脈',
+    icon: '🔀',
+    quizzes: [
+      {
+        q: '奇経八脈の説明として正しいのはどれか？',
+        a: '気血が正経十二経脈に充ち溢れると奇経に流入する',
+        choices: [
+          '気血が正経十二経脈に充ち溢れると奇経に流入する',
+          '臓腑を絡し表裏関係になる',
+          '固有の経穴のみを持つ',
+          '胸から足へ一方向に流れる'
+        ],
+        explanation: '気血は正経十二経脈を巡るが、気血が充ち溢れると、奇経に流入する。⇒川の流れが増水したときに、その水が氾濫し溢れないように側溝（奇経）に流れるようなものであると考えられている。'
+      },
+      {
+        q: '奇経八脈に含まれないのはどれか？',
+        a: '十二経筋',
+        choices: ['十二経筋', '督脈', '帯脈', '衝脈'],
+        explanation: '奇経八脈：【督脈・任脈・衝脈・帯脈・陽蹻脈・陰蹻脈・陽維脈・陰維脈】がある。十二経筋は別物。'
+      },
+      {
+        q: '奇経八脈のうち固有の経穴を持つのはどれか？',
+        a: '督脈と任脈',
+        choices: ['督脈と任脈', '衝脈と帯脈', '陽蹻脈と陰蹻脈', '陽維脈と陰維脈'],
+        explanation: '奇経八脈のうち督脈と任脈は、それぞれ体幹の正中の前後を流注し正経十二経脈と同様に固有の【経穴】を持っている。'
+      },
+      {
+        q: '経別（けいべつ）の役割として正しいのはどれか？',
+        a: '正経十二経脈と表裏関係にある臓腑との繋がりを補強する',
+        choices: [
+          '正経十二経脈と表裏関係にある臓腑との繋がりを補強する',
+          '奇経同士が連絡し合う',
+          '気血が充ち溢れた時に受け入れる',
+          '皮膚表面を網目状に覆う'
+        ],
+        explanation: '⇒正経十二経脈と【表裏】関係にある臓腑との繋がりを補強する役割である。正経十二経脈の走行の不足を補充する。⇒十二経別、別行の正経とも呼ばれる。'
+      },
+      {
+        q: '大絡は全部で何本あるか？',
+        a: '15本',
+        choices: ['15本', '12本', '8本', '24本'],
+        explanation: '大絡は【15】本ある。十五大絡、十五絡脈と呼ばれる。'
+      },
+      {
+        q: '絡脈の種類として正しい組み合わせはどれか？',
+        a: '大絡・孫絡・浮絡',
+        choices: [
+          '大絡・孫絡・浮絡',
+          '経絡・絡脈・孫脈',
+          '正絡・奇絡・別絡',
+          '主絡・支絡・細絡'
+        ],
+        explanation: '【大絡】：大きいもの、【孫絡】：さらに細く枝分かれして体表を網の目状に覆うもの、【浮絡】：皮膚表面に浮いたように見えるもの'
+      }
+    ],
+    flashcards: [
+      { q: '奇経八脈の8つは？', a: '督脈・任脈・衝脈・帯脈・陽蹻脈・陰蹻脈・陽維脈・陰維脈', sub: '覚え方：とにこうおびよういんよういん' },
+      { q: '奇経八脈の特徴（3つ）は？', a: '①臓腑を絡さない②共通する規則性がない③交会して経絡の連係を維持', sub: '督脈・任脈のみ固有の経穴あり' },
+      { q: '絡脈の3種類は？', a: '大絡・孫絡・浮絡', sub: '大絡は15本（十五大絡・十五絡脈）' },
+      { q: '経別の別名は？', a: '十二経別・別行の正経', sub: '正経十二経脈から分かれ別行する6対の経脈' }
+    ]
+  },
+  {
+    id: 'keikin_hibu',
+    name: '経筋・十二皮部',
+    icon: '💪',
+    quizzes: [
+      {
+        q: '十二経筋の特徴として正しいのはどれか？',
+        a: '体内の臓腑を絡することはない',
+        choices: [
+          '体内の臓腑を絡することはない',
+          '固有の経穴をもつ',
+          '奇経同士で連絡する',
+          '胸から始まり四肢末端に終わる'
+        ],
+        explanation: '十二経筋は体内の【臓腑】を絡することはない（⇒栄養することはない）。経筋の走行は【四肢末端】に始まり【頭部・体幹】に終わる。'
+      },
+      {
+        q: '十二経筋に異常が起こった時の症状として正しいのはどれか？',
+        a: '筋肉の拘縮、弛緩、強直、痙攣、疼痛など',
+        choices: [
+          '筋肉の拘縮、弛緩、強直、痙攣、疼痛など',
+          '消化機能の低下',
+          '精神活動の乱れ',
+          '泌尿器の異常'
+        ],
+        explanation: '経筋に異常が起こると、運動機能と関連する病症が現れる。症状：筋肉の拘縮、弛緩、強直、痙攣、疼痛など'
+      },
+      {
+        q: '十二皮部とは何か？',
+        a: '正経十二経脈が流注している体表面における皮膚の支配領域（表面のこと）',
+        choices: [
+          '正経十二経脈が流注している体表面における皮膚の支配領域（表面のこと）',
+          '十二経脈が流注している筋肉の領域',
+          '奇経八脈が分布する骨の領域',
+          '臓腑が支配する皮膚の色'
+        ],
+        explanation: '十二皮部：正経十二経脈が流注している体表面における皮膚の支配領域である。体内の【臓腑】を絡することはない。'
+      }
+    ],
+    flashcards: [
+      { q: '十二経筋の走行方向は？', a: '四肢末端に始まり→頭部・体幹に終わる', sub: '臓腑は絡さない・栄養しない' },
+      { q: '十二皮部とは？', a: '正経十二経脈が流注している体表面の皮膚支配領域', sub: '臓腑は絡さない' },
+      { q: '経絡系統の全体構造は？', a: '経脈（正経十二・奇経八脈・十二経別）＋絡脈（十五絡脈・孫絡・浮絡）', sub: '+経筋・皮部も含む' }
+    ]
+  }
+];
+
+// ============================================================
+// アプリ状態
+// ============================================================
+let currentMode = 'quiz';
+let currentCategory = null;
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let flashCards = [];
+let flashIndex = 0;
+let isFlipped = false;
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && mode === 'quiz') || (i === 1 && mode === 'flash'));
+  });
+}
+
+// カテゴリ一覧描画
+function renderCategories() {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = '';
+
+  // 全問題ボタン
+  const allBtn = document.createElement('button');
+  const totalQ = CATEGORIES.reduce((s, c) => s + c.quizzes.length, 0);
+  const totalF = CATEGORIES.reduce((s, c) => s + c.flashcards.length, 0);
+  allBtn.className = 'category-btn all-btn';
+  allBtn.innerHTML = `<div class="icon">📚</div><div class="name">全カテゴリ</div><div class="count">${currentMode === 'quiz' ? totalQ + '問' : totalF + '枚'}</div>`;
+  allBtn.onclick = () => startAll();
+  grid.appendChild(allBtn);
+
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'category-btn';
+    const count = currentMode === 'quiz' ? cat.quizzes.length + '問' : cat.flashcards.length + '枚';
+    btn.innerHTML = `<div class="icon">${cat.icon}</div><div class="name">${cat.name}</div><div class="count">${count}</div>`;
+    btn.onclick = () => startCategory(cat);
+    grid.appendChild(btn);
+  });
+}
+
+function startAll() {
+  if (currentMode === 'quiz') {
+    const allQ = CATEGORIES.flatMap(c => c.quizzes.map(q => ({...q, cat: c.name})));
+    startQuizWith(shuffle(allQ));
+  } else {
+    const allF = CATEGORIES.flatMap(c => c.flashcards);
+    startFlashWith(shuffle(allF));
+  }
+}
+
+function startCategory(cat) {
+  currentCategory = cat;
+  if (currentMode === 'quiz') {
+    startQuizWith(shuffle(cat.quizzes.map(q => ({...q, cat: cat.name}))));
+  } else {
+    startFlashWith(cat.flashcards);
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+// クイズモード
+// ============================================================
+function startQuizWith(qs) {
+  questions = qs;
+  currentQ = 0;
+  score = 0;
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  answered = false;
+
+  document.getElementById('progressFill').style.width = (currentQ / questions.length * 100) + '%';
+  document.getElementById('progressText').textContent = `問題 ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('scoreBadge').textContent = `正解: ${score}`;
+  document.getElementById('questionCategory').textContent = q.cat || '';
+  document.getElementById('questionText').textContent = q.q;
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-btn';
+
+  const choicesEl = document.getElementById('choices');
+  // 既存ボタンのクラスを完全リセット
+  Array.from(choicesEl.querySelectorAll('.choice-btn')).forEach(b => { b.className = 'choice-btn'; b.disabled = false; });
+  choicesEl.innerHTML = '';
+  const shuffledChoices = shuffle(q.choices);
+  shuffledChoices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.removeAttribute('style');
+    btn.textContent = choice;
+    btn.onclick = () => selectAnswer(choice, q);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected, q) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = selected === q.a;
+  if (isCorrect) score++;
+
+  // ボタン着色
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === q.a) btn.classList.add('correct');
+    else if (btn.textContent === selected && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // フィードバック
+  const feedback = document.getElementById('feedback');
+  if (isCorrect) {
+    feedback.className = 'feedback correct-fb show';
+    feedback.innerHTML = `<strong>✓ 正解！</strong>${q.explanation}`;
+  } else {
+    feedback.className = 'feedback wrong-fb show';
+    feedback.innerHTML = `<strong>✗ 不正解</strong>正解：${q.a}<br>${q.explanation}`;
+  }
+
+  document.getElementById('nextBtn').className = 'next-btn show';
+  document.getElementById('nextBtn').textContent = currentQ + 1 < questions.length ? '次の問題へ →' : '結果を見る →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  showScreen('resultScreen');
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultTotal').textContent = `/ ${questions.length} 問`;
+
+  let msg, sub;
+  if (pct >= 90) { msg = '素晴らしい！完璧です 🎉'; sub = '国家試験合格間違いなし！'; }
+  else if (pct >= 70) { msg = 'よくできました！👏'; sub = 'あと少しで完璧です。'; }
+  else if (pct >= 50) { msg = 'もう少し頑張りましょう', sub = '苦手な項目を復習してみてください。'; }
+  else { msg = '復習が必要です 📖'; sub = 'もう一度ノートを読み返してから挑戦してみてください！'; }
+
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = `正答率：${pct}% ` + sub;
+
+  // カテゴリ別集計（全問の場合）
+  const summary = document.getElementById('summaryCard');
+  summary.innerHTML = '<div class="summary-title">結果サマリー</div>' +
+    `<div class="summary-row"><span>正解数</span><span>${score} 問</span></div>` +
+    `<div class="summary-row"><span>不正解数</span><span>${questions.length - score} 問</span></div>` +
+    `<div class="summary-row"><span>正答率</span><span>${pct}%</span></div>`;
+}
+
+function retryQuiz() {
+  currentQ = 0;
+  score = 0;
+  questions = shuffle(questions);
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+// ============================================================
+// 暗記カードモード
+// ============================================================
+function startFlashWith(cards) {
+  flashCards = cards;
+  flashIndex = 0;
+  isFlipped = false;
+  showScreen('flashScreen');
+  renderFlashCard();
+}
+
+function renderFlashCard() {
+  const card = flashCards[flashIndex];
+  document.getElementById('cardCounter').textContent = `${flashIndex + 1} / ${flashCards.length}`;
+  document.getElementById('cardQuestion').textContent = card.q;
+  document.getElementById('cardAnswer').textContent = card.a;
+  document.getElementById('cardAnswerSub').textContent = card.sub || '';
+
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function prevCard() {
+  if (flashIndex > 0) { flashIndex--; renderFlashCard(); }
+}
+function nextCard() {
+  if (flashIndex < flashCards.length - 1) { flashIndex++; renderFlashCard(); }
+}
+
+// ============================================================
+// 画面切り替え
+// ============================================================
+function showScreen(id) {
+  ['categoryScreen', 'quizScreen', 'flashScreen', 'resultScreen'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function backToCategory() {
+  showScreen('categoryScreen');
+  renderCategories();
+}
+
+// 初期化
+renderCategories();
+</script>
+</body>
+</html>
